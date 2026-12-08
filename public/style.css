@@ -1,22 +1,51 @@
+/* HW HELPER: CW(Hyeong dash)와 같은 Violet 팔레트 - Purple Heart #8A42DA, Mirage #1A202E */
+:root{
+  --bg:#07080b;--panel:#0d0f14;--panel-2:#1a202e;--line:#252c3b;--hair:rgba(255,255,255,.085);
+  --text:#f4f5f8;--muted:#8a93a6;--accent:#8a42da;--accent-2:#b98ef5;--accent-soft:rgba(138,66,218,.15);
+  --good:#34d399;--warn:#f2b544;--bad:#f2677b;
+}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f0b1a;color:#eee;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-.card{width:min(440px,92vw);background:#1a1330;border:1px solid #3b2a66;border-radius:14px;padding:28px}
-h1{margin:0 0 4px;font-size:22px;color:#c4a6ff}
-.sub{margin:0 0 20px;color:#9a8cb8;font-size:14px}
-label{display:block;margin:14px 0 6px;font-size:13px;color:#b9aad6}
-input[type=text],input[type=email],input[type=password],select{width:100%;padding:10px 12px;background:#120d24;border:1px solid #3b2a66;border-radius:8px;color:#eee;font-size:15px}
-input:focus,select:focus{outline:2px solid #7c3aed;border-color:transparent}
+body{margin:0;min-height:100vh;color:var(--text);
+  font:14px/1.5 "Pretendard Variable","Pretendard","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:radial-gradient(1100px 520px at 80% -14%,rgba(138,66,218,.17),transparent 62%),var(--bg)}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:960px;margin:0 auto;padding:20px 14px 0}
+.mark{width:44px;height:44px;filter:drop-shadow(0 0 12px rgba(138,66,218,.55))}
+.site{font:600 23px/1.2 ui-serif,"Iowan Old Style","Palatino Linotype",Georgia,"Noto Serif KR",serif;margin:0;letter-spacing:-.01em}
+.top small{color:var(--muted);display:block;font-size:12px}
+.tabs{display:flex;gap:6px;margin-left:auto}
+.tab{color:var(--muted);font-weight:600;text-decoration:none;padding:8px 14px;border-bottom:2px solid transparent}
+.tab[aria-current="page"]{color:var(--accent-2);border-bottom-color:var(--accent)}
+.tab:hover{color:var(--text)}
+.card{width:min(440px,92vw);margin:36px auto 48px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;
+  box-shadow:0 0 0 1px var(--hair) inset,0 18px 60px rgba(0,0,0,.45)}
+.card.wide{width:min(960px,94vw)}
+h2{margin:0 0 4px;font-size:20px;color:var(--accent-2)}
+.sub{margin:0 0 20px;color:var(--muted);font-size:14px}
+label{display:block;margin:14px 0 6px;font-size:13px;color:var(--muted)}
+input[type=text],input[type=email],input[type=password],select,textarea{width:100%;padding:10px 12px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit;font-size:15px}
+textarea{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:13px;min-height:140px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
 .row{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}
-.check{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;font-size:13px;color:#cfc3e8;cursor:pointer}
-.check input{margin-top:3px;accent-color:#7c3aed}
-button{width:100%;margin-top:22px;padding:12px;border:0;border-radius:8px;background:#7c3aed;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
-button:hover{background:#8b5cf6}
+.check{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;font-size:13px;color:var(--text);cursor:pointer}
+.check input{margin-top:3px;accent-color:var(--accent)}
+button{width:100%;margin-top:22px;padding:12px;border:1px solid var(--accent);border-radius:9px;background:var(--accent);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+button:hover{background:#9b5be3}
 button:disabled{opacity:.5;cursor:not-allowed}
-.link{background:none;color:#9a8cb8;font-weight:400;margin-top:10px;font-size:13px}
-.link:hover{background:none;color:#c4a6ff}
+.link{background:none;border:0;color:var(--muted);font-weight:400;margin-top:10px;font-size:13px}
+.link:hover{background:none;color:var(--accent-2)}
 .msg{margin-top:14px;font-size:14px;min-height:20px}
-.err{color:#ff8a8a}.ok{color:#8aff9e}
+.err{color:var(--bad)}.ok{color:var(--good)}
 .hidden{display:none}
 .codebox{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:18px}
-.codebox input{width:100%;height:52px;text-align:center;font-size:22px;font-weight:600;text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace;padding:0;background:#120d24;border:1px solid #3b2a66;border-radius:8px;color:#eee}
-.timer{margin-top:12px;font-size:13px;color:#9a8cb8}
+.codebox input{width:100%;height:52px;text-align:center;font-size:22px;font-weight:600;text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace;padding:0;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--text)}
+.timer{margin-top:12px;font-size:13px;color:var(--muted)}
+/* 프록시 검사 */
+.pc-bar{display:flex;gap:8px;align-items:end}
+.pc-bar button{width:auto;margin:0;padding:10px 18px}
+.pc-table{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}
+.pc-table th{color:var(--muted);font-weight:600;text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.pc-table td{padding:8px;border-bottom:1px solid var(--hair);vertical-align:top}
+.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-weight:700;font-size:12px;border:1px solid currentColor}
+.pill.good{color:var(--good)}.pill.bad{color:var(--bad)}.pill.warn{color:var(--warn)}.pill.muted{color:var(--muted)}
+.score{font-weight:700}

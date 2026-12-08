@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HW HELPER - 프록시 검사</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <img class="mark" src="/logo.png" alt="">
+  <div><h1 class="site">HW HELPER</h1><small>Hyeong world</small></div>
+  <nav class="tabs"><a class="tab" href="/">계정 생성</a><a class="tab" href="/proxy.html" aria-current="page">프록시 검사</a></nav>
+</header>
+<main class="card wide">
+  <h2>프록시 사기점수 검사</h2>
+  <p class="sub">ip-api.com 프록시 판정과 Scamalytics fraud score(0~100). 한 줄에 하나, 최대 50개.</p>
+  <form id="pcform" novalidate>
+    <label for="token">토큰 (PROXYCHECK_TOKEN, 이 브라우저에만 저장)</label>
+    <input id="token" type="password" autocomplete="off">
+    <label for="targets">IP 또는 HTTP 프록시 (<span class="mono">1.2.3.4</span>, <span class="mono">host:port</span>, <span class="mono">host:port:user:pass</span>)</label>
+    <textarea id="targets" spellcheck="false"></textarea>
+    <div id="pcmsg" class="msg err"></div>
+    <button id="pcgo" type="submit">검사</button>
+  </form>
+  <table class="pc-table hidden" id="pctable">
+    <thead><tr><th>대상</th><th>출구 IP</th><th>결과</th><th>ip-api 프록시</th><th>사기점수</th><th>위험도</th><th>국가 · ISP</th></tr></thead>
+    <tbody id="pcbody"></tbody>
+  </table>
+</main>
+<script src="/proxy.js"></script>
+</body>
+</html>
