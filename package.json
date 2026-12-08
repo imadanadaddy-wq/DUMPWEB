@@ -1,16 +1,21 @@
 {
-  "name": "violet-signup",
-  "version": "1.1.0",
+  "name": "hw-helper",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server.js",
-    "dev": "node --env-file=.env server.js"
+    "dev": "node --env-file=.env server.js",
+    "test": "node --test tests/*.test.js",
+    "proxycheck": "node proxycheck.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "better-sqlite3": "^11.0.0",
     "express": "^4.19.2"
-  }
+  },
+  "description": "HW HELPER (Hyeong world): Violet 가입 + 프록시 사기점수 검사"
 }

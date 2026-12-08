@@ -1,0 +1,7 @@
+.git/
+.env
+node_modules/
+accounts.db
+accounts.db-*
+data/
+tests/

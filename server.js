@@ -6,10 +6,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sendCode } from './mailer.js';
+import { ProxyChecker, configFromEnv, validatePublicIp } from './proxycheck.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
 const BRAND = process.env.BRAND || 'Violet';
+const SITE = 'HW HELPER';
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'accounts.db');
 
 const CODE_LEN = 6;
@@ -103,12 +105,12 @@ app.use((_req, res, next) => {
   res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self'; script-src 'self'; frame-ancestors 'none'");
   next();
 });
-app.use(express.json({ limit: '10kb' }));
+app.use(express.json({ limit: '32kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/healthz', (_req, res) => res.send('ok'));
 app.get('/api/config', (_req, res) =>
-  res.json({ brand: BRAND, countries: COUNTRIES, minYear: MIN_YEAR, maxYear: MAX_YEAR, codeLength: CODE_LEN,
+  res.json({ site: SITE, brand: BRAND, countries: COUNTRIES, minYear: MIN_YEAR, maxYear: MAX_YEAR, codeLength: CODE_LEN,
              codeTtlSec: CODE_TTL_MS / 1000, resendSec: RESEND_COOLDOWN_MS / 1000 }));
 
 app.post('/api/signup', rateLimit(10, 3600_000), async (req, res) => {
@@ -214,4 +216,52 @@ app.post('/api/verify', rateLimit(30, 3600_000), (req, res) => {
   }
 });
 
-app.listen(PORT, '0.0.0.0', () => console.log(`${BRAND} signup listening on :${PORT}, db=${DB_PATH}`));
+// ---- 프록시 사기점수 검사 (ip-api.com + Scamalytics) -------------------------
+// PROXYCHECK_TOKEN이 없으면 이 경로들은 503으로 꺼져 있고, 가입 화면은 그대로 돈다.
+const PROXYCHECK_TOKEN = (process.env.PROXYCHECK_TOKEN || '').trim();
+const MAX_TARGETS = 50;
+const checker = new ProxyChecker(configFromEnv());
+if (!PROXYCHECK_TOKEN) console.warn('[WARN] PROXYCHECK_TOKEN 미설정: /api/ip-api, /api/scamalytics, /api/proxy-check 꺼짐');
+
+function requireToken(req, res, next) {
+  if (!PROXYCHECK_TOKEN) return res.status(503).json({ error: 'proxy check disabled: set PROXYCHECK_TOKEN' });
+  const m = /^Bearer (.+)$/.exec(req.get('authorization') || '');
+  const given = crypto.createHash('sha256').update(m ? m[1] : '').digest();
+  const want = crypto.createHash('sha256').update(PROXYCHECK_TOKEN).digest();
+  if (!m || !crypto.timingSafeEqual(given, want)) return res.status(401).json({ error: 'unauthorized' });
+  next();
+}
+const ipParam = (req, res) => {
+  try { return validatePublicIp(req.query.ip || ''); }
+  catch (e) { res.status(400).json({ error: `invalid ip: ${e.message}` }); return null; }
+};
+
+app.get('/api/ip-api', requireToken, async (req, res) => {
+  const ip = ipParam(req, res); if (ip) res.json(await checker.checkIpApi({ ip }));
+});
+app.get('/api/scamalytics', requireToken, async (req, res) => {
+  const ip = ipParam(req, res); if (ip) res.json(await checker.checkScamalytics(ip));
+});
+app.get('/api/proxy-check', requireToken, async (req, res) => {
+  const ip = ipParam(req, res); if (ip) res.json(await checker.check({ ip }));
+});
+app.post('/api/proxy-check', requireToken, async (req, res) => {
+  const targets = req.body?.targets;
+  if (!Array.isArray(targets) || !targets.length || targets.length > MAX_TARGETS || !targets.every((t) => typeof t === 'string'))
+    return res.status(400).json({ error: `targets must be 1-${MAX_TARGETS} strings` });
+  const results = [];
+  for (const target of targets) {
+    try { results.push({ target: maskTarget(target), ...(await checker.checkTarget(target, true)) }); }
+    catch (e) { results.push({ target: maskTarget(target), passed: null, error: `invalid_target: ${e.message}` }); }
+  }
+  res.json({ results });
+});
+// 응답에 프록시 비밀번호를 되돌려 보내지 않는다.
+function maskTarget(t) {
+  const s = String(t).trim();
+  if (s.includes('://')) return s.replace(/\/\/[^@/]*@/, '//***@');
+  const p = s.split(':');
+  return p.length === 4 ? `${p[0]}:${p[1]}:${p[2]}:***` : s;
+}
+
+app.listen(PORT, '0.0.0.0', () => console.log(`${SITE} (${BRAND} signup + proxy check) listening on :${PORT}, db=${DB_PATH}`));
